@@ -1,0 +1,38 @@
+# Claude Code shadow files (character devices, not real files)
+.bash_profile
+.bashrc
+.zshrc
+.zprofile
+.profile
+.gitconfig
+.gitmodules
+.mcp.json
+.idea
+.vscode
+.ripgreprc
+.claude/agents
+.claude/commands
+.claude/hooks
+.claude/launch.json
+.claude/routines
+.claude/scheduled_tasks.json
+.claude/settings.json
+.claude/settings.local.json
+.claude/skills
+.claude/workflows
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/app/**/__pycache__/
+backend/data/audio/
+**/*.pyc
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/.env*.local
+
+# Secrets
+backend/.env
+backend/credentials/
