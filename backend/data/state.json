@@ -1,0 +1,129 @@
+{
+  "child": {
+    "name": "Hana",
+    "age": 7
+  },
+  "character": {
+    "name": "Maitake",
+    "image": "maitake_00.png"
+  },
+  "friendship": {
+    "total_xp": 50
+  },
+  "conversation": [],
+  "vegetables_tried": [],
+  "active_script": null,
+  "dialogue_pool": {
+    "1": [
+      {
+        "type": "1turn",
+        "character_says": "Hi there! I'm so happy you came to visit me today!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Did you know veggies have all kinds of amazing shapes?"
+      },
+      {
+        "type": "1turn",
+        "character_says": "I love learning about veggies with you!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "Have you ever looked at a veggie up really close?",
+        "choices": [
+          "Yes I have!",
+          "Not yet!"
+        ],
+        "reply": "Just looking is the first step — you're already so curious!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "What's your favorite color? Some veggies are that color!",
+        "choices": [
+          "Red!",
+          "Green!",
+          "Orange!"
+        ],
+        "reply": "Oh wow! There are so many veggies in that color — how cool!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Every veggie is a little adventure waiting for you!"
+      }
+    ],
+    "2": [
+      {
+        "type": "1turn",
+        "character_says": "Hi there! I'm so happy you came to visit me today!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Did you know veggies have all kinds of amazing shapes?"
+      },
+      {
+        "type": "1turn",
+        "character_says": "I love learning about veggies with you!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "Have you ever looked at a veggie up really close?",
+        "choices": [
+          "Yes I have!",
+          "Not yet!"
+        ],
+        "reply": "Just looking is the first step — you're already so curious!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "What's your favorite color? Some veggies are that color!",
+        "choices": [
+          "Red!",
+          "Green!",
+          "Orange!"
+        ],
+        "reply": "Oh wow! There are so many veggies in that color — how cool!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Every veggie is a little adventure waiting for you!"
+      }
+    ],
+    "3": [
+      {
+        "type": "1turn",
+        "character_says": "Hi there! I'm so happy you came to visit me today!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Did you know veggies have all kinds of amazing shapes?"
+      },
+      {
+        "type": "1turn",
+        "character_says": "I love learning about veggies with you!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "Have you ever looked at a veggie up really close?",
+        "choices": [
+          "Yes I have!",
+          "Not yet!"
+        ],
+        "reply": "Just looking is the first step — you're already so curious!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "What's your favorite color? Some veggies are that color!",
+        "choices": [
+          "Red!",
+          "Green!",
+          "Orange!"
+        ],
+        "reply": "Oh wow! There are so many veggies in that color — how cool!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "Every veggie is a little adventure waiting for you!"
+      }
+    ]
+  }
+}
