@@ -8,11 +8,20 @@
     "image": "maitake_00.png"
   },
   "friendship": {
-    "total_xp": 50
+    "total_xp": 70
   },
   "conversation": [],
   "vegetables_tried": [],
-  "active_script": null,
+  "active_script": {
+    "type": "3turn",
+    "turn": 1,
+    "character_says": "Real FRIENDS now! Friends share secrets — what color is broccoli?",
+    "choices": [
+      "Green!",
+      "I don't know!"
+    ],
+    "reply": "Yes! Green means packed with vitamins — tiny superheroes for your body!"
+  },
   "dialogue_pool": {
     "1": [
       {
@@ -91,38 +100,89 @@
     "3": [
       {
         "type": "1turn",
-        "character_says": "Hi there! I'm so happy you came to visit me today!"
+        "character_says": "Hi, new friend! I'm so happy you're here! Ready for a tiny taste adventure?"
       },
       {
         "type": "1turn",
-        "character_says": "Did you know veggies have all kinds of amazing shapes?"
+        "character_says": "I love how bright and colorful vegetables are. They look like little rainbows on a plate!"
       },
       {
         "type": "1turn",
-        "character_says": "I love learning about veggies with you!"
+        "character_says": "Taking a tiny taste is like trying a secret code for your tummy!"
       },
       {
         "type": "3turn",
-        "character_says": "Have you ever looked at a veggie up really close?",
+        "character_says": "Do you like crunchy snacks or soft snacks better?",
         "choices": [
-          "Yes I have!",
-          "Not yet!"
+          "Crunchy snacks",
+          "Soft snacks"
         ],
-        "reply": "Just looking is the first step — you're already so curious!"
+        "reply": "Yum! Both sound super tasty to me. Thanks for telling me!"
       },
       {
         "type": "3turn",
-        "character_says": "What's your favorite color? Some veggies are that color!",
+        "character_says": "If you could grow a vegetable in your garden, what color would it be?",
         "choices": [
-          "Red!",
-          "Green!",
-          "Orange!"
+          "Bright red",
+          "Sunny yellow"
         ],
-        "reply": "Oh wow! There are so many veggies in that color — how cool!"
+        "reply": "Wow, that sounds like a beautiful veggie! I bet it would taste amazing."
+      },
+      {
+        "type": "3turn",
+        "character_says": "Which vegetable is purple and shaped like a teardrop?",
+        "choices": [
+          "Plum",
+          "Eggplant",
+          "Grape"
+        ],
+        "is_quiz": true,
+        "correct_answer": "Eggplant",
+        "reply": "You got it! Eggplants are such a fun purple color, aren't they?"
+      }
+    ],
+    "4": [
+      {
+        "type": "1turn",
+        "character_says": "Welcome back, friend! You're getting so brave with veggies!"
       },
       {
         "type": "1turn",
-        "character_says": "Every veggie is a little adventure waiting for you!"
+        "character_says": "Every little bite helps you grow big and strong!"
+      },
+      {
+        "type": "1turn",
+        "character_says": "I am so proud of how much you are learning about yummy plants."
+      },
+      {
+        "type": "3turn",
+        "character_says": "Do you like to eat your veggies crunchy or cooked soft?",
+        "choices": [
+          "Crunchy is best!",
+          "Cooked soft is better!"
+        ],
+        "reply": "That sounds delicious! There are so many fun ways to enjoy them."
+      },
+      {
+        "type": "3turn",
+        "character_says": "If you could invent a brand new vegetable, what color would it be?",
+        "choices": [
+          "Bright neon blue",
+          "Sparkly rainbow"
+        ],
+        "reply": "Wow! A sparkly rainbow veggie would be the coolest snack ever!"
+      },
+      {
+        "type": "3turn",
+        "character_says": "Which vegetable is purple and shaped like a teardrop?",
+        "choices": [
+          "Grape",
+          "Eggplant",
+          "Plum"
+        ],
+        "is_quiz": true,
+        "correct_answer": "Eggplant",
+        "reply": "You got it! You are becoming a real veggie expert, my friend!"
       }
     ]
   }

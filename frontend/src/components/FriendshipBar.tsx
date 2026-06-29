@@ -17,7 +17,10 @@ export default function FriendshipBar({ friendship, characterName }: Props) {
   const fillPct = Math.min(100, Math.round((total_xp / barMax) * 100));
 
   return (
-    <div className="w-full bg-white/80 backdrop-blur border-t border-amber-200 px-4 py-3 flex flex-col gap-1">
+    <div className="w-full bg-white/80 backdrop-blur border-t border-amber-200 px-4 py-4 flex flex-col gap-2">
+      <p className="text-lg font-bold text-amber-800 text-center">
+        Today&apos;s challenge: <span className="text-green-700">{exposure_task}</span>
+      </p>
       <div className="flex justify-between items-center text-sm font-medium text-amber-800">
         <span>
           {characterName} &amp; you:{" "}
@@ -27,15 +30,12 @@ export default function FriendshipBar({ friendship, characterName }: Props) {
           {isMaxLevel ? "MAX!" : `+${xp_to_next} XP to next`}
         </span>
       </div>
-      <div className="w-full bg-amber-100 rounded-full h-3 overflow-hidden">
+      <div className="w-full bg-amber-100 rounded-full h-5 overflow-hidden">
         <div
-          className="h-3 rounded-full bg-gradient-to-r from-amber-400 to-green-400 transition-all duration-500"
+          className="h-5 rounded-full bg-gradient-to-r from-amber-400 to-green-400 transition-all duration-500"
           style={{ width: `${fillPct}%` }}
         />
       </div>
-      <p className="text-xs text-amber-600 text-center">
-        Today&apos;s challenge: <span className="font-semibold">{exposure_task}</span>
-      </p>
     </div>
   );
 }

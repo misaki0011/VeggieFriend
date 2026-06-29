@@ -1,16 +1,49 @@
 import json
+import logging
 import os
 import sys
+
+logger = logging.getLogger(__name__)
 
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools.agent_tool import AgentTool
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset, StdioConnectionParams
 from google.genai import types
 
 from app.config import settings
 from app.skills.dialogue_skills import get_greeting, get_quiz_question
 from app.skills.friendship_skills import get_exposure_task, get_friendship_name, can_give_quiz
+
+# ---------------------------------------------------------------------------
+# Quiz specialist agent instructions
+# ---------------------------------------------------------------------------
+
+_QUIZ_INSTRUCTION = """\
+You are a quiz question specialist for Maitake, a children's vegetable app character.
+Your only job: given a vegetable name and friendship level, produce ONE quiz question.
+
+Steps (always follow in order):
+1. Call get_veggie_fact(name) with the vegetable name you received.
+2. Based ONLY on the returned facts, write one multiple-choice quiz question suitable for age 4–10.
+3. Return ONLY a JSON object — no other text:
+{
+  "character_says": "question text here?",
+  "choices": ["Option A", "Option B", "Option C"],
+  "correct_answer": "Option A",
+  "reply": "Short encouraging reply (1–2 sentences)."
+}
+
+Rules:
+- Never guess or hallucinate facts. Always call get_veggie_fact first.
+- Choices: max 5 words each, 2–3 options.
+- correct_answer must match one of the choices exactly.
+"""
+
+# ---------------------------------------------------------------------------
+# Pool generator (orchestrator) instructions
+# ---------------------------------------------------------------------------
 
 _POOL_INSTRUCTION = """\
 You are a content writer for Maitake, a warm maitake mushroom character in a children's app.
@@ -20,23 +53,21 @@ Script rules:
 - Language must be simple and fun (age 4–10). Short sentences.
 - "1turn": Maitake says one thing, no child reply needed.
 - "3turn": Maitake says + child picks a card + Maitake replies. Reply is the same regardless of card chosen.
-- "quiz" (3turn with is_quiz:true): Maitake asks a veggie question. choices must contain the correct_answer exactly.
+- "quiz" (3turn with is_quiz:true): A quiz entry produced by quiz_specialist — copy it in as-is.
 - Choices: max 5 words each, 2–3 options.
 - Replies: 1–2 encouraging sentences.
 
 Tools and when to use them:
-- get_greeting(level): Call this for the opening 1turn script. It returns a pre-written,
-  level-appropriate greeting — use it as-is or lightly adapt it.
-- get_quiz_question(level): Call this when no specific vegetables have been tried yet.
-  It returns a safe, pre-approved quiz question from the quiz bank. Use the returned
-  question, choices, and correct_answer exactly in your quiz script.
-- get_veggie_fact(name): Call this when specific vegetables have been tried. Look up
-  facts for one of those vegetables, then write a custom quiz question grounded in the
-  returned data. Never guess or hallucinate vegetable facts.
+- get_greeting(level): Call this for the opening 1turn script. Use the returned text as-is.
+- get_quiz_question(level): Call this when no vegetables have been tried yet.
+  Use the returned question, choices, and correct_answer exactly.
+- quiz_specialist: Call this when specific vegetables have been tried.
+  Pass a message like "vegetable: broccoli" and it will return a complete quiz JSON object.
+  Copy that object into the array with is_quiz:true added.
 
 Quiz strategy:
 - If vegetables_tried is empty → call get_quiz_question(level)
-- If vegetables_tried is not empty → pick one veggie, call get_veggie_fact(name), write a custom quiz
+- If vegetables_tried is not empty → call quiz_specialist with one of those vegetable names
 
 Return ONLY a JSON array, no other text:
 [
@@ -69,8 +100,7 @@ def _build_prompt(
     tone_note = _TONE_BY_LEVEL.get(level, _TONE_BY_LEVEL[7])
     quiz_note = (
         "Include exactly 1 quiz conversation (type 3turn, is_quiz:true). "
-        "Use a fun veggie fact question suitable for age 4–10. "
-        "Call get_veggie_fact with the vegetable name first — base the question only on returned facts."
+        "Call quiz_specialist (if vegetables tried) or get_quiz_question (if none tried)."
         if quiz_enabled
         else "Do NOT include any quiz conversations."
     )
@@ -78,7 +108,7 @@ def _build_prompt(
         veggie_context = (
             f"Vegetables this child has already tried: {', '.join(vegetables_tried)}.\n"
             "Reference these vegetables naturally in your dialogue. "
-            "For quiz questions, pick one of these vegetables and call get_veggie_fact before writing the question."
+            "For the quiz, call quiz_specialist with one of these vegetable names."
         )
     else:
         veggie_context = "No specific vegetables tried yet — use general vegetable themes."
@@ -96,6 +126,19 @@ def _build_prompt(
     )
 
 
+def _make_mcp_toolset() -> McpToolset:
+    mcp_server_path = str(os.path.dirname(__file__) + "/mcp/state_server.py")
+    return McpToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": sys.executable,
+                "args": [mcp_server_path],
+                "env": {**os.environ},
+            }
+        )
+    )
+
+
 async def _run_pool_agent(
     level: int,
     level_name: str,
@@ -105,25 +148,23 @@ async def _run_pool_agent(
 ) -> list[dict]:
     os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key)
 
-    # MCP server path relative to where uvicorn is launched (backend/)
-    mcp_server_path = str(
-        (os.path.dirname(__file__) + "/mcp/state_server.py")
-    )
-
-    async with McpToolset(
-        connection_params=StdioConnectionParams(
-            server_params={
-                "command": sys.executable,
-                "args": [mcp_server_path],
-                "env": {**os.environ},
-            }
+    # Each agent gets its own MCP connection (separate subprocess)
+    quiz_mcp = _make_mcp_toolset()
+    try:
+        # --- Sub-agent: quiz specialist ---
+        quiz_specialist = Agent(
+            name="quiz_specialist",
+            model=settings.gemini_model,
+            instruction=_QUIZ_INSTRUCTION,
+            tools=[quiz_mcp],
         )
-    ) as mcp_tools:
-        agent = Agent(
+
+        # --- Orchestrator: pool generator ---
+        pool_generator = Agent(
             name="pool_generator",
             model=settings.gemini_model,
             instruction=_POOL_INSTRUCTION,
-            tools=[get_greeting, get_quiz_question, mcp_tools],
+            tools=[get_greeting, get_quiz_question, AgentTool(agent=quiz_specialist)],
             generate_content_config=types.GenerateContentConfig(temperature=0.9),
         )
 
@@ -131,7 +172,11 @@ async def _run_pool_agent(
         session = await session_service.create_session(
             app_name="veggie_friend", user_id="generator", session_id="pool_gen"
         )
-        runner = Runner(agent=agent, app_name="veggie_friend", session_service=session_service)
+        runner = Runner(
+            agent=pool_generator,
+            app_name="veggie_friend",
+            session_service=session_service,
+        )
 
         prompt = _build_prompt(level, level_name, exposure_task, quiz_enabled, vegetables_tried)
         new_message = types.Content(role="user", parts=[types.Part(text=prompt)])
@@ -144,6 +189,8 @@ async def _run_pool_agent(
         ):
             if event.is_final_response() and event.content and event.content.parts:
                 final_text = event.content.parts[0].text or ""
+    finally:
+        await quiz_mcp.close()
 
     return _parse_pool(final_text)
 
@@ -195,5 +242,6 @@ async def generate_pool_async(level: int, vegetables_tried: list[str] | None = N
         return await _run_pool_agent(
             level, level_name, exposure_task, quiz_enabled, vegetables_tried or []
         )
-    except Exception:
+    except Exception as e:
+        logger.exception("Pool generation failed for level %s: %s", level, e)
         return _fallback_pool()

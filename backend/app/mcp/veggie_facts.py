@@ -69,13 +69,6 @@ VEGGIE_FACTS: dict[str, dict] = {
         "nutrition": "one of the few non-animal sources of vitamin D",
         "family": "fungi kingdom — not a plant or animal",
     },
-    "maitake": {
-        "color": "brown",
-        "taste": "savory, earthy, umami",
-        "fun_fact": "Mushrooms are not plants — they are fungi and are more closely related to animals than plants!",
-        "nutrition": "one of the few non-animal sources of vitamin D",
-        "family": "fungi kingdom — not a plant or animal",
-    },
     "pepper": {
         "color": "green, red, yellow, or orange",
         "taste": "sweet (bell) to spicy (chili)",

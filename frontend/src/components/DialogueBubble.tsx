@@ -75,15 +75,7 @@ export default function DialogueBubble({ dialogue, onChoice, onClose }: Props) {
         </div>
       )}
 
-      {/* End of conversation: close button */}
-      {choices.length === 0 && (
-        <button
-          onClick={onClose}
-          className="text-xs text-amber-500 underline text-center mt-1"
-        >
-          Close
-        </button>
-      )}
+
     </div>
   );
 }

@@ -48,11 +48,11 @@ export default function KidView() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-amber-50 to-green-50">
-      <header className="flex justify-between items-center px-4 pt-4">
-        <span className="text-lg font-bold text-amber-700">Veggie Friend</span>
+      <header className="relative flex items-center justify-center px-4 pt-4 pb-3 bg-green-500">
+        <span className="text-lg font-bold text-white">Veggie Friend</span>
         <Link
           href="/parent"
-          className="text-xs bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1.5 rounded-full font-medium transition-colors"
+          className="absolute right-4 text-xs bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-full font-medium transition-colors"
         >
           Parent view
         </Link>
@@ -81,7 +81,7 @@ export default function KidView() {
           <Character
             name={state.character_name}
             level={state.friendship.level}
-            onClick={() => !dialogue && handleTap()}
+            onClick={() => dialogue ? handleClose() : handleTap()}
             loading={loading}
           />
         )}
